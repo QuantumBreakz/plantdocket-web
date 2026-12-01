@@ -1,0 +1,45 @@
+{
+  "name": "plantdocket-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "tsx --test tests/unit/*.test.ts",
+    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm contract:check",
+    "test:browser": "playwright test",
+    "db:migrate": "node --env-file=.env.local --import tsx scripts/migrate.ts",
+    "contract:sync": "tsx scripts/contract.ts sync",
+    "contract:check": "tsx scripts/contract.ts check"
+  },
+  "dependencies": {
+    "hash-wasm": "4.13.0",
+    "next": "16.4.6",
+    "pg": "^8.23.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^24.19.4",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "openapi-typescript": "^7.13.0",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3"
+  },
+  "packageManager": "pnpm@11.13.1"
+}
