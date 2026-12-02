@@ -114,7 +114,11 @@ export default async function FolderPage({ params, searchParams }: PageProps<"/w
               </tr>
             ) : (
               <tr key={item.id} className="border-b border-border">
-                <td className="py-2">{item.name}</td>
+                <td className="py-2">
+                  <Link href={`/w/${workspaceId}/d/${item.id}`} className="underline-offset-4 hover:underline">
+                    {item.name}
+                  </Link>
+                </td>
                 <td className="capitalize">{item.status}</td>
                 <td>{item.effectiveRevision?.number ?? "—"}</td>
                 <td>{item.effectiveRevision?.mediaType ?? "—"}</td>
