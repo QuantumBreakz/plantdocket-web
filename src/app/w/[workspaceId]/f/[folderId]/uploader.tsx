@@ -13,6 +13,7 @@ const MESSAGES: Record<string, string> = {
   forbidden: "You no longer have permission to upload here.",
   upload_expired: "This upload expired. Start it again.",
   size_mismatch: "Storage received a different size than expected. Start the upload again.",
+  stale_effective_revision: "A newer revision was approved meanwhile. Reload the page and upload again.",
   unavailable: "The service is temporarily unavailable. Resume in a moment.",
 };
 
@@ -25,15 +26,28 @@ type View =
 
 const pct = (p: Progress) => (p.total ? Math.floor((p.done / p.total) * 100) : 0);
 
-export function Uploader({ workspaceId, folderId, csrfToken, principalId }: { workspaceId: string; folderId: string; csrfToken: string; principalId: string }) {
+type Props = {
+  workspaceId: string;
+  folderId: string;
+  /** Set to upload a new revision of an existing document (F03 replacement, F05). */
+  fileId?: string;
+  expectedEffectiveRevisionId?: string | null;
+  heading?: string;
+  csrfToken: string;
+  principalId: string;
+};
+
+export function Uploader({ workspaceId, folderId, fileId, expectedEffectiveRevisionId = null, heading = "Upload a document", csrfToken, principalId }: Props) {
   const router = useRouter();
   const [view, setView] = useState<View>({ kind: "idle" });
   const [pending, setPending] = useState<ResumeRef[]>([]);
   const abort = useRef<AbortController | null>(null);
 
-  // localStorage is only readable after mount (and differs per employee/site).
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => setPending(loadRefs(principalId).filter((r) => r.folderId === folderId)), [principalId, folderId]);
+  useEffect(() => {
+    // localStorage is only readable after mount (and differs per employee and site).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPending(loadRefs(principalId).filter((r) => (fileId ? r.fileId === fileId : r.folderId === folderId && !r.fileId)));
+  }, [principalId, folderId, fileId]);
 
   const fail = (err: unknown, file?: File, session?: Session) => {
     if (err instanceof UploadError && err.code === "aborted" && file && session) return;
@@ -68,10 +82,10 @@ export function Uploader({ workspaceId, folderId, csrfToken, principalId }: { wo
       const session = await api(csrfToken)<Session>(
         "POST",
         `/v1/workspaces/${workspaceId}/uploads`,
-        { folderId, name: file.name, byteSize: file.size, sha256 },
+        fileId ? { fileId, expectedEffectiveRevisionId, name: file.name, byteSize: file.size, sha256 } : { folderId, name: file.name, byteSize: file.size, sha256 },
         crypto.randomUUID(),
       );
-      saveRef(principalId, { uploadId: session.uploadId, workspaceId, folderId, name: file.name, byteSize: file.size, lastModified: file.lastModified, sha256 });
+      saveRef(principalId, { uploadId: session.uploadId, workspaceId, folderId, fileId, name: file.name, byteSize: file.size, lastModified: file.lastModified, sha256 });
       await upload(file, session);
     } catch (err) {
       if (ctrl.signal.aborted) setView({ kind: "idle" });
@@ -115,7 +129,7 @@ export function Uploader({ workspaceId, folderId, csrfToken, principalId }: { wo
   return (
     <section aria-labelledby="upload-heading" className="mt-6 rounded border border-border p-4">
       <h2 id="upload-heading" className="font-medium">
-        Upload a document
+        {heading}
       </h2>
       {pending
         .filter((r) => !(view.kind === "working" || view.kind === "paused") || r.uploadId !== view.session?.uploadId)
