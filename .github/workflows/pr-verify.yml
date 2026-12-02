@@ -1,0 +1,29 @@
+# G1 pull request gate for the employee website (plantdocket-backend docs/delivery/02-ci-cd-and-release-gates.md).
+# Browser journeys need the backend stack; they run locally now and join CI once backend images are published.
+name: pr-verify
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm verify
+      - run: pnpm build
+      - run: docker build -t plantdocket-web:ci .
