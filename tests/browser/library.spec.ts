@@ -67,7 +67,7 @@ test("F02: search finds approved documents by name, type and approval date", asy
   await expect(page.getByRole("link", { name: "Panel-7 wiring diagram.pdf" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Panel-12 terminal layout.pdf" })).toHaveCount(0);
   await page.getByRole("link", { name: "Panel-7 wiring diagram.pdf" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Panel Drawings" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Panel-7 wiring diagram.pdf" })).toBeVisible();
 });
 
 test("F02: folders page through 50 items at a time", async ({ page }) => {

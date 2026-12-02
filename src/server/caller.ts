@@ -24,6 +24,8 @@ const ALLOWED: [string, RegExp, Service][] = [
   ["DELETE", new RegExp(`^/v1/uploads/${ID}$`), "transfer"],
   ["POST", new RegExp(`^/v1/uploads/${ID}/parts:sign$`), "transfer"],
   ["POST", new RegExp(`^/v1/uploads/${ID}:complete$`), "transfer"],
+  // F06 downloads (Transfer)
+  ["POST", new RegExp(`^/v1/files/${ID}/downloads$`), "transfer"],
 ];
 
 export function routeFor(method: string, path: string): Service | null {

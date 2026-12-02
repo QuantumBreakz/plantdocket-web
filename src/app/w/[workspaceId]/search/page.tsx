@@ -78,7 +78,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/w
                 item.kind === "document" && item.effectiveRevision ? (
                   <tr key={item.id} className="border-b border-border">
                     <td className="py-2">
-                      <Link href={`/w/${workspaceId}/f/${item.folderId}`} className="underline-offset-4 hover:underline">
+                      <Link href={`/w/${workspaceId}/d/${item.id}`} className="underline-offset-4 hover:underline">
                         {item.name}
                       </Link>
                     </td>

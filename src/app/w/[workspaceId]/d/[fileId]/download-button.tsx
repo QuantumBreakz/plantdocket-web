@@ -1,0 +1,51 @@
+"use client";
+
+import { useState } from "react";
+import { api, UploadError } from "@/client/upload";
+
+type Authorization = { url: string; versionId: string; filename: string };
+
+const MESSAGES: Record<string, string> = {
+  not_found: "This revision is no longer available to you.",
+  object_unavailable: "This revision is temporarily unavailable. Operators have been alerted.",
+  storage_unavailable: "File storage is unavailable or not configured yet.",
+};
+
+/**
+ * Downloads one exact revision through the browser's download manager (F06). Each click asks
+ * for a fresh 60-second authorization for the same pinned version, so a retry after expiry
+ * or interruption never switches to a newer revision (F06-A02, A03).
+ */
+export function DownloadButton({ fileId, versionId, csrfToken, label }: { fileId: string; versionId: string; csrfToken: string; label: string }) {
+  const [state, setState] = useState<{ busy: boolean; error?: string }>({ busy: false });
+
+  async function download() {
+    setState({ busy: true });
+    try {
+      const auth = await api(csrfToken)<Authorization>("POST", `/v1/files/${fileId}/downloads`, { versionId });
+      const a = document.createElement("a");
+      a.href = auth.url; // attachment disposition: the browser saves it, the page stays
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setState({ busy: false });
+    } catch (err) {
+      const e = err instanceof UploadError ? err : new UploadError("network", "The connection was interrupted.");
+      setState({ busy: false, error: (MESSAGES[e.code] ?? e.message) + (e.requestId ? ` (reference ${e.requestId})` : "") });
+    }
+  }
+
+  return (
+    <span className="inline-flex flex-col">
+      <button type="button" onClick={download} disabled={state.busy} className="underline disabled:opacity-60">
+        {state.busy ? "Preparing…" : label}
+      </button>
+      {state.error && (
+        <span role="alert" className="text-xs text-red-600">
+          {state.error}
+        </span>
+      )}
+    </span>
+  );
+}

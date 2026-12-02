@@ -3,10 +3,15 @@ import { messageFor } from "@/server/api";
 export function Banner({ code }: { code?: string | string[] }) {
   const c = typeof code === "string" ? code : undefined;
   if (!c) return null;
-  if (c === "saved") {
+  const ok: Record<string, string> = {
+    saved: "Saved.",
+    restored: "A new draft was created from the earlier revision. It needs approval before it becomes current.",
+    trashed: "The document was moved to the trash. It can be restored from Trash until its retention period ends.",
+  };
+  if (ok[c]) {
     return (
       <p role="status" className="mt-4 rounded border border-green-600 px-3 py-2 text-sm">
-        Saved.
+        {ok[c]}
       </p>
     );
   }

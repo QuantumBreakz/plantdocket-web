@@ -24,7 +24,7 @@ export class UploadError extends Error {
 }
 
 /** Opaque resume reference, scoped to the signed-in employee and this site (localStorage is per origin). */
-export type ResumeRef = { uploadId: string; workspaceId: string; folderId: string; name: string; byteSize: number; lastModified: number; sha256: string };
+export type ResumeRef = { uploadId: string; workspaceId: string; folderId: string; fileId?: string; name: string; byteSize: number; lastModified: number; sha256: string };
 const refKey = (principalId: string) => `pd-uploads:${principalId}`;
 
 export function loadRefs(principalId: string): ResumeRef[] {

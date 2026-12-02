@@ -20,6 +20,11 @@ export default async function WorkspaceLayout({ children, params }: LayoutProps<
         <Link href={`/w/${workspaceId}/search`} className="underline-offset-4 hover:underline">
           Search
         </Link>
+        {membership.role !== "viewer" && (
+          <Link href={`/w/${workspaceId}/trash`} className="underline-offset-4 hover:underline">
+            Trash
+          </Link>
+        )}
         {membership.role === "admin" && (
           <Link href={`/w/${workspaceId}/members`} className="underline-offset-4 hover:underline">
             Members

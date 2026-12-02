@@ -280,6 +280,140 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/files/{fileId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: components["parameters"]["FileId"];
+            };
+            cookie?: never;
+        };
+        /** Document facts, effective revision, visible breadcrumbs and the caller's abilities (F05) */
+        get: operations["getDocument"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/files/{fileId}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: components["parameters"]["FileId"];
+            };
+            cookie?: never;
+        };
+        /** Revision history. Viewers see effective and superseded; contributors also see drafts and processing evidence. */
+        get: operations["listVersions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/files/{fileId}/versions/{versionId}:restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: components["parameters"]["FileId"];
+                versionId: components["parameters"]["VersionId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a new draft from earlier exact bytes; no approval is inherited (409 stale_effective_revision) */
+        post: operations["restoreVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/files/{fileId}:trash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: components["parameters"]["FileId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hide the document, release its name and close earlier guest grants. Recoverable within retention. */
+        post: operations["trashDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/files/{fileId}:restore-from-trash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: components["parameters"]["FileId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reinstate a trashed document (optionally in another folder). 409 name_conflict or retention_expired. */
+        post: operations["restoreFromTrash"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/trash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /** Trashed documents in folders where the caller is a contributor */
+        get: operations["listTrash"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/files/{fileId}/downloads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: components["parameters"]["FileId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 60-second attachment URL for one exact revision (F06). Omit versionId for the effective copy; send the returned ID on retries. */
+        post: operations["authorizeDownload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -371,8 +505,11 @@ export interface components {
             /** Format: uuid */
             folderId: string;
             name: string;
-            /** @enum {string} */
-            status: "approved" | "pending";
+            /**
+             * @description approved: has an effective revision; draft: unapproved clean revisions only; pending: uploading or scanning
+             * @enum {string}
+             */
+            status: "approved" | "draft" | "pending";
             category: string | null;
             siteReference: string | null;
             effectiveRevision: components["schemas"]["RevisionSummary"] | null;
@@ -410,6 +547,97 @@ export interface components {
             role: components["schemas"]["Role"];
             /** @enum {string} */
             status: "pending" | "active" | "disabled";
+        };
+        Document: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            workspaceId: string;
+            /** Format: uuid */
+            folderId: string;
+            name: string;
+            recordVersion: number;
+            effectiveRevision: {
+                /** Format: uuid */
+                id: string;
+                number: number;
+                byteSize: number;
+                mediaType: string | null;
+                sha256: string;
+                /** Format: date-time */
+                approvedAt: string | null;
+            } | null;
+            breadcrumbs: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            }[];
+            access: {
+                role: components["schemas"]["ContentRole"];
+                canWrite: boolean;
+                canAdmin: boolean;
+            };
+        };
+        VersionList: {
+            /** Format: uuid */
+            documentId: string;
+            /** Format: uuid */
+            effectiveRevisionId: string | null;
+            items: {
+                /** Format: uuid */
+                id: string;
+                number: number | null;
+                /** @enum {string} */
+                state: "reserved" | "pending_registration" | "held" | "draft" | "in_review" | "returned" | "effective" | "superseded";
+                isEffective: boolean;
+                byteSize: number;
+                sha256: string;
+                mediaType: string | null;
+                author: {
+                    /** Format: uuid */
+                    id: string;
+                    displayName: string;
+                };
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                registeredAt: string | null;
+                /** Format: date-time */
+                approvedAt: string | null;
+                restoredFrom: {
+                    /** Format: uuid */
+                    id: string;
+                    number: number | null;
+                } | null;
+                holdReason: string | null;
+                downloadable: boolean;
+            }[];
+        };
+        DocumentState: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            state: "active" | "trashed";
+            /** Format: uuid */
+            folderId?: string;
+        };
+        DownloadAuthorization: {
+            /**
+             * Format: uri
+             * @description Short-lived attachment URL; reuse within its lifetime is possible
+             */
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: uuid */
+            fileId: string;
+            /** Format: uuid */
+            versionId: string;
+            number: number;
+            filename: string;
+            byteSize: number;
+            sha256: string;
+            mediaType: string | null;
         };
         UploadSession: {
             /** Format: uuid */
@@ -511,6 +739,8 @@ export interface components {
         /** @description Opaque cursor from nextCursor. Bound to workspace, caller and filters; valid 15 minutes. */
         Cursor: string;
         Limit: number;
+        FileId: string;
+        VersionId: string;
         UploadId: string;
         RequiredIdempotencyKey: string;
         IdempotencyKey: string;
@@ -1112,6 +1342,237 @@ export interface operations {
             401: components["responses"]["Unauthenticated"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    getDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: components["parameters"]["FileId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Document */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Document"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            404: components["responses"]["NotFound"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    listVersions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: components["parameters"]["FileId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Versions, newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionList"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            404: components["responses"]["NotFound"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    restoreVersion: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                fileId: components["parameters"]["FileId"];
+                versionId: components["parameters"]["VersionId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    expectedEffectiveRevisionId: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description New draft */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        documentId: string;
+                        number: number;
+                        /** @enum {string} */
+                        state: "draft";
+                        restoredFrom: {
+                            /** Format: uuid */
+                            id: string;
+                            number: number | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    trashDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: components["parameters"]["FileId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Trashed (or already trashed) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentState"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    restoreFromTrash: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: components["parameters"]["FileId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    folderId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Restored */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentState"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    listTrash: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Trash */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** Format: uuid */
+                            folderId: string;
+                            /** Format: date-time */
+                            trashedAt: string;
+                            trashedBy: string | null;
+                            /** Format: date-time */
+                            purgeAfter: string;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            404: components["responses"]["NotFound"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    authorizeDownload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: components["parameters"]["FileId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    versionId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Download capability */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DownloadAuthorization"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            404: components["responses"]["NotFound"];
             503: components["responses"]["Unavailable"];
         };
     };

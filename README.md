@@ -25,6 +25,7 @@ How it fits together:
 - Sessions are server-held (`src/server/session.ts`). The host-only, HttpOnly cookie carries a random ID. Mutations require the expected `Origin` plus the session CSRF token.
 - API types are generated from the pinned contract (`contracts/openapi.yaml` + `openapi.lock`). Run `pnpm contract:sync` after the backend contract changes.
 - Uploads (`src/client/upload.ts`) hash the file incrementally, then send 16 MiB parts straight to the signed R2 URL, two at a time. After a reload, the user reselects the same file; its size and SHA-256 must match before the upload resumes from the parts storage already accepted.
+- Each document has a page with its current approved revision, full history, downloads, restore-as-draft and trash (`/w/{workspace}/d/{document}`). Downloads ask for a fresh 60-second link for one exact revision and hand it to the browser's download manager.
 - Guest invitation and download pages are served by the backend Sharing service on its own hostname, not by this app.
 
 ## Planning documents

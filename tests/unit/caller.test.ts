@@ -25,6 +25,8 @@ test("upload routes go to Transfer, everything else to Library", () => {
   assert.equal(routeFor("POST", `/v1/uploads/${id}:complete`), "transfer");
   assert.equal(routeFor("GET", `/v1/uploads/${id}`), "transfer");
   assert.equal(routeFor("DELETE", `/v1/uploads/${id}`), "transfer");
+  assert.equal(routeFor("POST", `/v1/files/${id}/downloads`), "transfer");
+  assert.equal(routeFor("GET", `/v1/files/${id}/downloads`), null);
   assert.equal(routeFor("GET", "/v1/me"), "library");
   assert.equal(routeFor("POST", `/v1/uploads/${id}:abort`), null);
   assert.equal(routeFor("GET", `/v1/uploads/not-a-uuid`), null);
