@@ -47,6 +47,9 @@ const MESSAGES: Record<string, string> = {
   invalid_request: "Check the form and try again.",
   invalid_cursor: "That page link expired. Start again from the first page.",
   unavailable: "The service is temporarily unavailable. Nothing was changed.",
+  stale_effective_revision: "A newer revision was approved meanwhile. Review the history and try again.",
+  retention_expired: "This document is past its trash retention period and can no longer be restored.",
+  not_trashable: "This document is still being uploaded and cannot be trashed yet.",
 };
 
 export function messageFor(code: string | undefined): string | undefined {
