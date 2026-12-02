@@ -97,3 +97,30 @@ export async function removeMember(form: FormData) {
   const r = await apiResult(session.principalId, `/v1/workspaces/${ws}/members/${id(form, "principalId")}`, { method: "DELETE" });
   back(form, r.ok ? undefined : r.code);
 }
+
+// ---------- F05 documents ----------
+
+export async function restoreVersion(form: FormData) {
+  const session = await requireMutation(form);
+  const effective = field(form, "expectedEffectiveRevisionId");
+  const r = await apiResult(session.principalId, `/v1/files/${id(form, "fileId")}/versions/${id(form, "versionId")}:restore`, {
+    method: "POST",
+    body: { expectedEffectiveRevisionId: UUID.test(effective) ? effective : null },
+    idempotencyKey: field(form, "idem") || undefined,
+  });
+  back(form, r.ok ? "restored" : r.code);
+}
+
+export async function trashDocument(form: FormData) {
+  const session = await requireMutation(form);
+  const r = await apiResult(session.principalId, `/v1/files/${id(form, "fileId")}:trash`, { method: "POST" });
+  if (!r.ok) back(form, r.code);
+  redirect(`/w/${id(form, "workspaceId")}/f/${id(form, "folderId")}?error=trashed`);
+}
+
+export async function restoreFromTrash(form: FormData) {
+  const session = await requireMutation(form);
+  const r = await apiResult<{ folderId: string }>(session.principalId, `/v1/files/${id(form, "fileId")}:restore-from-trash`, { method: "POST", body: {} });
+  if (!r.ok) back(form, r.code);
+  redirect(`/w/${id(form, "workspaceId")}/d/${id(form, "fileId")}`);
+}
