@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { Download } from "lucide-react";
 import { api, UploadError } from "@/client/upload";
+import { button, inlineLink } from "../../../../tokens";
 
 type Authorization = { url: string; versionId: string; filename: string };
 
@@ -16,7 +18,19 @@ const MESSAGES: Record<string, string> = {
  * for a fresh 60-second authorization for the same pinned version, so a retry after expiry
  * or interruption never switches to a newer revision (F06-A02, A03).
  */
-export function DownloadButton({ fileId, versionId, csrfToken, label }: { fileId: string; versionId: string; csrfToken: string; label: string }) {
+export function DownloadButton({
+  fileId,
+  versionId,
+  csrfToken,
+  label,
+  variant = "inline",
+}: {
+  fileId: string;
+  versionId: string;
+  csrfToken: string;
+  label: string;
+  variant?: "primary" | "inline";
+}) {
   const [state, setState] = useState<{ busy: boolean; error?: string }>({ busy: false });
 
   async function download() {
@@ -37,12 +51,18 @@ export function DownloadButton({ fileId, versionId, csrfToken, label }: { fileId
   }
 
   return (
-    <span className="inline-flex flex-col">
-      <button type="button" onClick={download} disabled={state.busy} className="underline disabled:opacity-60">
+    <span className="inline-flex flex-col items-start gap-1">
+      <button
+        type="button"
+        onClick={download}
+        disabled={state.busy}
+        className={variant === "primary" ? button : `${inlineLink} inline-flex items-center gap-1 disabled:opacity-60`}
+      >
+        <Download className="h-3.5 w-3.5" aria-hidden="true" />
         {state.busy ? "Preparing…" : label}
       </button>
       {state.error && (
-        <span role="alert" className="text-xs text-red-600">
+        <span role="alert" className="text-xs text-danger">
           {state.error}
         </span>
       )}
