@@ -1,5 +1,7 @@
 import { messageFor } from "@/server/api";
 
+export * from "./tokens";
+
 export function Banner({ code }: { code?: string | string[] }) {
   const c = typeof code === "string" ? code : undefined;
   if (!c) return null;
@@ -10,13 +12,13 @@ export function Banner({ code }: { code?: string | string[] }) {
   };
   if (ok[c]) {
     return (
-      <p role="status" className="mt-4 rounded border border-green-600 px-3 py-2 text-sm">
+      <p role="status" className="mt-4 rounded-[3px] border border-ok/25 border-l-2 border-l-ok bg-ok-bg px-3.5 py-2.5 text-sm text-ok">
         {ok[c]}
       </p>
     );
   }
   return (
-    <p role="alert" className="mt-4 rounded border border-red-400 px-3 py-2 text-sm">
+    <p role="alert" className="mt-4 rounded-[3px] border border-danger/25 border-l-2 border-l-danger bg-danger-bg px-3.5 py-2.5 text-sm text-danger">
       {messageFor(c)}
     </p>
   );
@@ -40,7 +42,3 @@ export function formatBytes(n: number): string {
 export function formatDate(iso: string): string {
   return new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }) + " UTC";
 }
-
-export const input = "rounded border border-border bg-transparent px-3 py-2";
-export const button = "rounded bg-accent px-4 py-2 font-medium text-white";
-export const secondary = "rounded border border-border px-3 py-2";
