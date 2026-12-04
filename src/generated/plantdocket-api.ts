@@ -414,6 +414,186 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/files/{fileId}/remarks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: components["parameters"]["FileId"];
+            };
+            cookie?: never;
+        };
+        /** Append-only remarks on a document, oldest first (F11). Optionally filter to one revision. */
+        get: operations["listRemarks"];
+        put?: never;
+        /** Append a document-wide or revision-bound remark (F11). Optional Idempotency-Key. */
+        post: operations["addRemark"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/approval-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /** Approval templates, immutable versions and folder/category assignments (admin only, F12) */
+        get: operations["listApprovalTemplates"];
+        put?: never;
+        /** Create an ordered multi-step approval template with version 1 (admin only, F12). Optional Idempotency-Key. */
+        post: operations["createApprovalTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/approval-templates/{templateId}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                templateId: components["parameters"]["TemplateId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish a new immutable version of an approval template for future submissions (admin only, F12) */
+        post: operations["addApprovalTemplateVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/approval-template-assignments/{scopeType}/{scopeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                scopeType: "folder" | "category";
+                scopeId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Assign an approval template version to a folder or category (admin only, F12). Conditional on expectedRevision. */
+        put: operations["setApprovalAssignment"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspaceId}/review-queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        /** Active review steps the caller can decide now, oldest activation first (F12) */
+        get: operations["listReviewQueue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/files/{fileId}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: components["parameters"]["FileId"];
+            };
+            cookie?: never;
+        };
+        /** Reviews and step decisions on a document, newest first (F12) */
+        get: operations["listReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/files/{fileId}/versions/{versionId}:submit-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: components["parameters"]["FileId"];
+                versionId: components["parameters"]["VersionId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit one clean draft revision for multi-step approval (F12). Optional Idempotency-Key. */
+        post: operations["submitReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/files/{fileId}/reviews/{reviewId}/steps/{step}:decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: components["parameters"]["FileId"];
+                reviewId: components["parameters"]["ReviewId"];
+                step: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve or return the active review step (F12). Only final approval updates the effective revision. */
+        post: operations["decideReviewStep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/files/{fileId}/reviews/{reviewId}:cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: components["parameters"]["FileId"];
+                reviewId: components["parameters"]["ReviewId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel an active review (submitter or workspace admin, F12). Returns the revision to draft state. */
+        post: operations["cancelReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -576,6 +756,8 @@ export interface components {
                 role: components["schemas"]["ContentRole"];
                 canWrite: boolean;
                 canAdmin: boolean;
+                /** Format: uuid */
+                reviewingRevisionId: string | null;
             };
         };
         VersionList: {
@@ -658,6 +840,166 @@ export interface components {
             documentId: string | null;
             /** Format: date-time */
             expiresAt: string;
+        };
+        Remark: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            scope: "document" | "revision";
+            revision: {
+                /** Format: uuid */
+                id: string;
+                number: number | null;
+            } | null;
+            author: {
+                /** Format: uuid */
+                id: string;
+                displayName: string;
+            };
+            text: string;
+            /** Format: uuid */
+            correctsRemarkId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        RemarkPage: {
+            items: components["schemas"]["Remark"][];
+            nextCursor: string | null;
+        };
+        ApprovalStepsInput: {
+            name: string;
+            approvers: string[];
+        }[];
+        ApprovalTemplateCreated: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: uuid */
+            versionId: string;
+            version: number;
+        };
+        ApprovalStepView: {
+            number: number;
+            name: string;
+            approvers: {
+                /** Format: uuid */
+                id: string;
+                displayName: string;
+            }[];
+        };
+        ApprovalAssignment: {
+            /** @enum {string} */
+            scopeType: "folder" | "category";
+            scopeId: string;
+            label?: string;
+            /** Format: uuid */
+            templateVersionId: string;
+            revision: number;
+        };
+        ApprovalTemplateCatalog: {
+            templates: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                versions: {
+                    /** Format: uuid */
+                    id: string;
+                    version: number;
+                    /** Format: date-time */
+                    createdAt: string;
+                    steps: components["schemas"]["ApprovalStepView"][];
+                }[];
+            }[];
+            assignments: components["schemas"]["ApprovalAssignment"][];
+        };
+        Review: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            state: "active" | "approved" | "returned" | "canceled";
+            revision: {
+                /** Format: uuid */
+                id: string;
+                number: number;
+            };
+            submitter: {
+                /** Format: uuid */
+                id: string;
+                displayName: string;
+            };
+            template: {
+                /** Format: uuid */
+                versionId: string;
+                name: string;
+                version: number;
+            };
+            currentStep: number | null;
+            totalSteps: number;
+            recordVersion: number;
+            /** Format: uuid */
+            startingEffectiveRevisionId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            closedAt: string | null;
+            cancelReason: string | null;
+            blocked: boolean;
+            canDecide: boolean;
+            canCancel: boolean;
+            steps: {
+                number: number;
+                name: string;
+                approvers: {
+                    /** Format: uuid */
+                    id: string;
+                    displayName: string;
+                }[];
+                /** @enum {string} */
+                status: "pending" | "active" | "approved" | "returned";
+                decision: {
+                    /** @enum {string} */
+                    decision: "approve" | "return";
+                    note: string | null;
+                    actor: {
+                        /** Format: uuid */
+                        id: string;
+                        displayName: string;
+                    };
+                    /** Format: date-time */
+                    createdAt: string;
+                } | null;
+            }[];
+        };
+        ReviewQueueItem: {
+            /** Format: uuid */
+            reviewId: string;
+            document: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                /** Format: uuid */
+                folderId: string;
+                siteReference: string | null;
+            };
+            revision: {
+                /** Format: uuid */
+                id: string;
+                number: number;
+            };
+            step: {
+                number: number;
+                name: string;
+            };
+            totalSteps: number;
+            submitter: string;
+            /** Format: date-time */
+            submittedAt: string;
+            /** Format: date-time */
+            stepActiveSince: string;
+        };
+        ReviewQueuePage: {
+            items: components["schemas"]["ReviewQueueItem"][];
+            nextCursor: string | null;
         };
         Error: {
             /** @description Stable machine-readable reason */
@@ -742,6 +1084,8 @@ export interface components {
         FileId: string;
         VersionId: string;
         UploadId: string;
+        TemplateId: string;
+        ReviewId: string;
         RequiredIdempotencyKey: string;
         IdempotencyKey: string;
     };
@@ -1573,6 +1917,374 @@ export interface operations {
             };
             401: components["responses"]["Unauthenticated"];
             404: components["responses"]["NotFound"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    listRemarks: {
+        parameters: {
+            query?: {
+                revisionId?: string;
+                /** @description Opaque cursor from nextCursor. Bound to workspace, caller and filters; valid 15 minutes. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path: {
+                fileId: components["parameters"]["FileId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Remark page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemarkPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthenticated"];
+            404: components["responses"]["NotFound"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    addRemark: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                fileId: components["parameters"]["FileId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    text: string;
+                    /** @enum {string} */
+                    scope: "document" | "revision";
+                    /** Format: uuid */
+                    revisionId?: string;
+                    /** Format: uuid */
+                    correctsRemarkId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Remark created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Remark"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthenticated"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    listApprovalTemplates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Templates and assignments */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalTemplateCatalog"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    createApprovalTemplate: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    steps: components["schemas"]["ApprovalStepsInput"];
+                };
+            };
+        };
+        responses: {
+            /** @description Template created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalTemplateCreated"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    addApprovalTemplateVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                templateId: components["parameters"]["TemplateId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    steps: components["schemas"]["ApprovalStepsInput"];
+                };
+            };
+        };
+        responses: {
+            /** @description Template version created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalTemplateCreated"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    setApprovalAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+                scopeType: "folder" | "category";
+                scopeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    templateVersionId: string;
+                    expectedRevision: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Assignment saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalAssignment"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    listReviewQueue: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from nextCursor. Bound to workspace, caller and filters; valid 15 minutes. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path: {
+                workspaceId: components["parameters"]["WorkspaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Review queue page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewQueuePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthenticated"];
+            404: components["responses"]["NotFound"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    listReviews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: components["parameters"]["FileId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Reviews */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["Review"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            404: components["responses"]["NotFound"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    submitReview: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                fileId: components["parameters"]["FileId"];
+                versionId: components["parameters"]["VersionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Review started */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Review"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    decideReviewStep: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                fileId: components["parameters"]["FileId"];
+                reviewId: components["parameters"]["ReviewId"];
+                step: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    decision: "approve" | "return";
+                    note?: string;
+                    expectedReviewVersion: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Updated review */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Review"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    cancelReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: components["parameters"]["FileId"];
+                reviewId: components["parameters"]["ReviewId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Canceled review */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Review"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             503: components["responses"]["Unavailable"];
         };
     };

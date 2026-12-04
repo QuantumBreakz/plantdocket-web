@@ -121,3 +121,18 @@ export const inlineLink =
   "text-[13px] font-medium text-brand underline-offset-4 transition-colors duration-150 hover:text-ink hover:underline cursor-pointer";
 export const panel = "rounded-[3px] border border-border bg-surface";
 export const chromeBar = "border-b border-border bg-chrome px-4 py-2.5";
+
+export function formatBytes(n: number): string {
+  const units = ["B", "KB", "MB", "GB"];
+  let i = 0;
+  let v = n;
+  while (v >= 1000 && i < units.length - 1) {
+    v /= 1000;
+    i++;
+  }
+  return `${v.toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
+}
+
+export function formatDate(iso: string): string {
+  return new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }) + " UTC";
+}

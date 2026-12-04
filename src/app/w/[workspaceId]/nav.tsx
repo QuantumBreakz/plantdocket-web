@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FolderOpen, Search, Trash2, Users } from "lucide-react";
+import { CheckSquare, FolderOpen, Search, ShieldCheck, Trash2, Users } from "lucide-react";
 import { RoleChip } from "../../tokens";
 
 type Props = {
@@ -17,7 +17,9 @@ export function WorkspaceNav({ workspaceId, workspaceName, role }: Props) {
 
   const isBrowse = pathname === base || pathname.startsWith(`${base}/f/`) || pathname.startsWith(`${base}/d/`);
   const isSearch = pathname.startsWith(`${base}/search`);
+  const isReviews = pathname.startsWith(`${base}/reviews`);
   const isTrash = pathname.startsWith(`${base}/trash`);
+  const isApprovals = pathname.startsWith(`${base}/approvals`);
   const isMembers = pathname.startsWith(`${base}/members`);
 
   const tabClass = (active: boolean) =>
@@ -29,12 +31,12 @@ export function WorkspaceNav({ workspaceId, workspaceName, role }: Props) {
 
   return (
     <nav aria-label="Workspace" className="border-b border-border bg-chrome">
-      <div className="mx-auto flex w-full max-w-6xl items-center gap-6 px-6">
-        <span className="truncate py-2.5 pr-2 text-[13px] font-semibold tracking-[-0.015em] text-ink">
+      <div className="mx-auto flex w-full max-w-6xl items-center gap-6 overflow-x-auto px-6">
+        <span className="shrink-0 py-2.5 pr-2 text-[13px] font-semibold tracking-[-0.015em] text-ink">
           {workspaceName}
         </span>
-        <span aria-hidden="true" className="h-4 w-px bg-border" />
-        <div className="flex items-center gap-5">
+        <span aria-hidden="true" className="h-4 w-px shrink-0 bg-border" />
+        <div className="flex shrink-0 items-center gap-5">
           <Link href={base} className={tabClass(isBrowse)}>
             <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
             Browse
@@ -43,10 +45,20 @@ export function WorkspaceNav({ workspaceId, workspaceName, role }: Props) {
             <Search className="h-3.5 w-3.5" aria-hidden="true" />
             Search
           </Link>
+          <Link href={`${base}/reviews`} className={tabClass(isReviews)}>
+            <CheckSquare className="h-3.5 w-3.5" aria-hidden="true" />
+            Reviews
+          </Link>
           {role !== "viewer" && (
             <Link href={`${base}/trash`} className={tabClass(isTrash)}>
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               Trash
+            </Link>
+          )}
+          {role === "admin" && (
+            <Link href={`${base}/approvals`} className={tabClass(isApprovals)}>
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              Approvals
             </Link>
           )}
           {role === "admin" && (
@@ -56,7 +68,7 @@ export function WorkspaceNav({ workspaceId, workspaceName, role }: Props) {
             </Link>
           )}
         </div>
-        <div className="ml-auto py-2">
+        <div className="ml-auto shrink-0 py-2">
           <RoleChip role={role} />
         </div>
       </div>

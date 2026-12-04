@@ -124,3 +124,131 @@ export async function restoreFromTrash(form: FormData) {
   if (!r.ok) back(form, r.code);
   redirect(`/w/${id(form, "workspaceId")}/d/${id(form, "fileId")}`);
 }
+
+// ---------- F11 remarks ----------
+
+export async function addRemark(form: FormData) {
+  const session = await requireMutation(form);
+  const fileId = id(form, "fileId");
+  const scope = field(form, "scope") === "revision" ? "revision" : "document";
+  const revRaw = field(form, "revisionId");
+  const corrRaw = field(form, "correctsRemarkId");
+  const body: { text: string; scope: "document" | "revision"; revisionId?: string; correctsRemarkId?: string } = {
+    text: field(form, "text"),
+    scope,
+  };
+  if (scope === "revision" && UUID.test(revRaw)) body.revisionId = revRaw;
+  if (UUID.test(corrRaw)) body.correctsRemarkId = corrRaw;
+  const r = await apiResult<Schemas["Remark"]>(session.principalId, `/v1/files/${fileId}/remarks`, {
+    method: "POST",
+    body,
+    idempotencyKey: field(form, "idem") || undefined,
+  });
+  back(form, r.ok ? "remark_added" : r.code);
+}
+
+// ---------- F12 review & approvals ----------
+
+export async function submitReview(form: FormData) {
+  const session = await requireMutation(form);
+  const fileId = id(form, "fileId");
+  const versionId = id(form, "versionId");
+  const r = await apiResult<Schemas["Review"]>(session.principalId, `/v1/files/${fileId}/versions/${versionId}:submit-review`, {
+    method: "POST",
+    body: {},
+    idempotencyKey: field(form, "idem") || undefined,
+  });
+  back(form, r.ok ? "review_submitted" : r.code);
+}
+
+export async function decideReviewStep(form: FormData) {
+  const session = await requireMutation(form);
+  const fileId = id(form, "fileId");
+  const reviewId = id(form, "reviewId");
+  const step = Number(field(form, "step"));
+  const decision = field(form, "decision") === "return" ? "return" : "approve";
+  const note = field(form, "note").trim();
+  const r = await apiResult<Schemas["Review"]>(session.principalId, `/v1/files/${fileId}/reviews/${reviewId}/steps/${step}:decide`, {
+    method: "POST",
+    body: {
+      decision,
+      note: note || undefined,
+      expectedReviewVersion: Number(field(form, "expectedReviewVersion")),
+    },
+    idempotencyKey: field(form, "idem") || undefined,
+  });
+  back(form, r.ok ? (decision === "return" ? "review_returned" : "step_approved") : r.code);
+}
+
+export async function cancelReview(form: FormData) {
+  const session = await requireMutation(form);
+  const fileId = id(form, "fileId");
+  const reviewId = id(form, "reviewId");
+  const r = await apiResult<Schemas["Review"]>(session.principalId, `/v1/files/${fileId}/reviews/${reviewId}:cancel`, {
+    method: "POST",
+    body: { reason: field(form, "reason") },
+  });
+  back(form, r.ok ? "review_canceled" : r.code);
+}
+
+function parseStepsJson(raw: string): Array<{ name: string; approvers: string[] }> | null {
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return null;
+    return parsed
+      .map((s) => ({
+        name: String(s?.name ?? "").trim(),
+        approvers: Array.isArray(s?.approvers) ? s.approvers.map(String).filter((a: string) => UUID.test(a)) : [],
+      }))
+      .filter((s) => s.name.length > 0 || s.approvers.length > 0);
+  } catch {
+    return null;
+  }
+}
+
+export async function createApprovalTemplate(form: FormData) {
+  const session = await requireMutation(form);
+  const ws = id(form, "workspaceId");
+  const steps = parseStepsJson(field(form, "stepsJson"));
+  if (!steps || steps.length === 0) back(form, "invalid_template");
+  const r = await apiResult<Schemas["ApprovalTemplateCreated"]>(session.principalId, `/v1/workspaces/${ws}/approval-templates`, {
+    method: "POST",
+    body: { name: field(form, "name"), steps },
+    idempotencyKey: field(form, "idem") || undefined,
+  });
+  back(form, r.ok ? "template_created" : r.code);
+}
+
+export async function addTemplateVersion(form: FormData) {
+  const session = await requireMutation(form);
+  const ws = id(form, "workspaceId");
+  const templateId = id(form, "templateId");
+  const steps = parseStepsJson(field(form, "stepsJson"));
+  if (!steps || steps.length === 0) back(form, "invalid_template");
+  const r = await apiResult<Schemas["ApprovalTemplateCreated"]>(session.principalId, `/v1/workspaces/${ws}/approval-templates/${templateId}/versions`, {
+    method: "POST",
+    body: { steps },
+  });
+  back(form, r.ok ? "template_versioned" : r.code);
+}
+
+export async function assignApprovalTemplate(form: FormData) {
+  const session = await requireMutation(form);
+  const ws = id(form, "workspaceId");
+  const scopeType = field(form, "scopeType") === "category" ? "category" : "folder";
+  const scopeId = field(form, "scopeId").trim();
+  if (scopeType === "folder" && !UUID.test(scopeId)) back(form, "invalid_request");
+  if (!scopeId) back(form, "invalid_category");
+  const r = await apiResult<Schemas["ApprovalAssignment"]>(
+    session.principalId,
+    `/v1/workspaces/${ws}/approval-template-assignments/${scopeType}/${encodeURIComponent(scopeId)}`,
+    {
+      method: "PUT",
+      body: {
+        templateVersionId: id(form, "templateVersionId"),
+        expectedRevision: Number(field(form, "expectedRevision")),
+      },
+    },
+  );
+  back(form, r.ok ? "assignment_saved" : r.code);
+}

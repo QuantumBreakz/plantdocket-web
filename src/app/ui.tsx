@@ -9,6 +9,14 @@ export function Banner({ code }: { code?: string | string[] }) {
     saved: "Saved.",
     restored: "A new draft was created from the earlier revision. It needs approval before it becomes current.",
     trashed: "The document was moved to the trash. It can be restored from Trash until its retention period ends.",
+    remark_added: "Remark recorded.",
+    review_submitted: "Revision submitted for multi-step approval.",
+    step_approved: "Approval recorded.",
+    review_returned: "Revision returned to the author with your note.",
+    review_canceled: "Review canceled. The revision is back in draft state.",
+    template_created: "Approval template created.",
+    template_versioned: "New approval template version published for future submissions.",
+    assignment_saved: "Approval route saved.",
   };
   if (ok[c]) {
     return (
@@ -26,19 +34,4 @@ export function Banner({ code }: { code?: string | string[] }) {
 
 export function CsrfField({ token }: { token: string }) {
   return <input type="hidden" name="csrf" value={token} />;
-}
-
-export function formatBytes(n: number): string {
-  const units = ["B", "KB", "MB", "GB"];
-  let i = 0;
-  let v = n;
-  while (v >= 1000 && i < units.length - 1) {
-    v /= 1000;
-    i++;
-  }
-  return `${v.toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
-}
-
-export function formatDate(iso: string): string {
-  return new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }) + " UTC";
 }

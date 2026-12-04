@@ -50,6 +50,22 @@ const MESSAGES: Record<string, string> = {
   stale_effective_revision: "A newer revision was approved meanwhile. Review the history and try again.",
   retention_expired: "This document is past its trash retention period and can no longer be restored.",
   not_trashable: "This document is still being uploaded and cannot be trashed yet.",
+  invalid_text: "Remarks need 1–4,000 characters.",
+  invalid_scope: "Choose either a document-wide remark or a specific revision.",
+  invalid_template: "A template needs 1–10 distinct department steps, each with at least one active workspace approver.",
+  invalid_template_version: "That approval template version could not be found in this workspace.",
+  invalid_category: "Category names need 1–60 letters, numbers, spaces, underscores or hyphens.",
+  stale_assignment: "The approval route changed since you loaded it. Reload and try again.",
+  not_submittable: "Only a clean draft revision that is not already under review can be submitted.",
+  review_active: "Another revision of this document is already under review.",
+  no_approval_template: "No approval route is assigned to this folder or category. Ask an administrator to assign one under Approvals.",
+  review_closed: "This review is already closed.",
+  step_not_active: "That step is no longer the active step of this review.",
+  stale_review: "This review changed meanwhile. Reload and inspect the latest status before deciding.",
+  not_eligible: "You are not an eligible approver for this step (submitters cannot approve their own revisions).",
+  revision_changed: "The revision under review changed state and can no longer be decided.",
+  reason_required: "A reason is required to return or cancel a review.",
+  invalid_note: "Notes are limited to 4,000 characters.",
 };
 
 export function messageFor(code: string | undefined): string | undefined {
