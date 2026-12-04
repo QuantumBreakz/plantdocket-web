@@ -2,7 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { Pause, Play, RotateCcw, Upload, X } from "lucide-react";
 import { api, dropRef, loadRefs, runUpload, saveRef, sha256OfFile, UploadError, type Progress, type ResumeRef, type Session } from "@/client/upload";
+import { fieldLabel, inlineLink } from "../../../../tokens";
 
 const MAX_BYTES = 500_000_000;
 const MESSAGES: Record<string, string> = {
@@ -35,9 +37,19 @@ type Props = {
   heading?: string;
   csrfToken: string;
   principalId: string;
+  compact?: boolean;
 };
 
-export function Uploader({ workspaceId, folderId, fileId, expectedEffectiveRevisionId = null, heading = "Upload a document", csrfToken, principalId }: Props) {
+export function Uploader({
+  workspaceId,
+  folderId,
+  fileId,
+  expectedEffectiveRevisionId = null,
+  heading = "Upload a document",
+  csrfToken,
+  principalId,
+  compact = false,
+}: Props) {
   const router = useRouter();
   const [view, setView] = useState<View>({ kind: "idle" });
   const [pending, setPending] = useState<ResumeRef[]>([]);
@@ -127,48 +139,77 @@ export function Uploader({ workspaceId, folderId, fileId, expectedEffectiveRevis
 
   const busy = view.kind === "working";
   return (
-    <section aria-labelledby="upload-heading" className="mt-6 rounded border border-border p-4">
-      <h2 id="upload-heading" className="font-medium">
-        {heading}
-      </h2>
+    <section
+      aria-labelledby="upload-heading"
+      className={`${compact ? "" : "mt-6"} rounded-[3px] border border-border bg-canvas p-4`}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Upload className="h-4 w-4 text-brand" aria-hidden="true" />
+          <h2 id="upload-heading" className="text-[13px] font-semibold text-ink">
+            {heading}
+          </h2>
+        </div>
+        <span className="font-mono text-[11px] text-muted">Max 500 MB · 16 MiB resumable</span>
+      </div>
+
       {pending
         .filter((r) => !(view.kind === "working" || view.kind === "paused") || r.uploadId !== view.session?.uploadId)
         .map((r) => (
-          <div key={r.uploadId} className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+          <div key={r.uploadId} className="mt-3 flex flex-wrap items-center gap-3 rounded-[2px] border border-warn/30 bg-warn-bg px-3 py-2 text-[13px] text-warn">
             <span>
               Unfinished upload: <strong>{r.name}</strong>. Select the same file to resume.
             </span>
-            <label className="underline">
+            <label className="font-medium text-ink underline underline-offset-4 cursor-pointer">
               <span className="sr-only">Select {r.name} to resume</span>
-              <input type="file" className="text-sm" disabled={busy} onChange={(e) => e.target.files?.[0] && resume(r, e.target.files[0])} aria-label={`Resume ${r.name}`} />
+              <input type="file" className="text-xs" disabled={busy} onChange={(e) => e.target.files?.[0] && resume(r, e.target.files[0])} aria-label={`Resume ${r.name}`} />
             </label>
-            <button type="button" className="underline" onClick={() => cancel(r.uploadId)} disabled={busy}>
+            <button type="button" className="text-xs font-medium text-danger underline underline-offset-4 cursor-pointer" onClick={() => cancel(r.uploadId)} disabled={busy}>
               Discard
             </button>
           </div>
         ))}
 
       {(view.kind === "idle" || view.kind === "done" || view.kind === "error") && (
-        <label className="mt-3 flex flex-col gap-1 text-sm">
-          Choose a file (up to 500 MB)
-          <input type="file" onChange={(e) => e.target.files?.[0] && start(e.target.files[0])} />
+        <label
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            const f = e.dataTransfer.files?.[0];
+            if (f) start(f);
+          }}
+          className="group mt-3 flex items-center justify-between gap-3 rounded-[2px] border border-dashed border-border-strong bg-surface px-3.5 py-2.5 transition-colors duration-150 hover:border-brand hover:bg-row-hover cursor-pointer"
+        >
+          <span className="flex flex-col">
+            <span className={fieldLabel}>Choose a file (up to 500 MB)</span>
+            <span className="mt-0.5 text-[12px] text-muted">Click to browse or drop a drawing, PDF, or policy file</span>
+          </span>
+          <span className="shrink-0 rounded-[2px] bg-brand px-3 py-1.5 text-xs font-medium text-white transition-colors group-hover:bg-ink">
+            Select file
+          </span>
+          <input type="file" className="sr-only" onChange={(e) => e.target.files?.[0] && start(e.target.files[0])} />
         </label>
       )}
 
       {view.kind === "working" && (
-        <div className="mt-3 text-sm" aria-live="polite">
-          <p>
-            {view.progress.phase === "hashing" ? "Checking" : view.progress.phase === "completing" ? "Finishing" : "Uploading"} {view.file.name}: {pct(view.progress)}%
-          </p>
-          <progress className="w-full" max={100} value={pct(view.progress)} aria-label={`Upload progress for ${view.file.name}`} />
-          <div className="mt-2 flex gap-4">
+        <div className="mt-3 rounded-[2px] border border-border bg-surface p-3 text-sm" aria-live="polite">
+          <div className="flex items-center justify-between gap-2">
+            <p className="truncate text-[13px] font-medium text-ink">
+              {view.progress.phase === "hashing" ? "Checking" : view.progress.phase === "completing" ? "Finishing" : "Uploading"} {view.file.name}: {pct(view.progress)}%
+            </p>
+            <span className="font-mono text-xs tabular-nums text-brand">{pct(view.progress)}%</span>
+          </div>
+          <progress className="pd-progress mt-2 w-full" max={100} value={pct(view.progress)} aria-label={`Upload progress for ${view.file.name}`} />
+          <div className="mt-2.5 flex items-center gap-4">
             {view.session && view.progress.phase === "uploading" && (
-              <button type="button" className="underline" onClick={() => abort.current?.abort()}>
+              <button type="button" className={`${inlineLink} inline-flex items-center gap-1`} onClick={() => abort.current?.abort()}>
+                <Pause className="h-3 w-3" aria-hidden="true" />
                 Pause
               </button>
             )}
             {view.session && view.progress.phase !== "completing" && (
-              <button type="button" className="underline" onClick={() => cancel(view.session!.uploadId)}>
+              <button type="button" className="inline-flex items-center gap-1 text-[13px] font-medium text-danger underline-offset-4 hover:underline cursor-pointer" onClick={() => cancel(view.session!.uploadId)}>
+                <X className="h-3 w-3" aria-hidden="true" />
                 Cancel
               </button>
             )}
@@ -177,29 +218,32 @@ export function Uploader({ workspaceId, folderId, fileId, expectedEffectiveRevis
       )}
 
       {view.kind === "paused" && (
-        <div className="mt-3 flex gap-4 text-sm" aria-live="polite">
-          <span>
+        <div className="mt-3 flex flex-wrap items-center gap-4 rounded-[2px] border border-border bg-surface px-3 py-2.5 text-[13px]" aria-live="polite">
+          <span className="font-medium text-ink">
             Paused {view.file.name} at {pct(view.progress)}%.
           </span>
-          <button type="button" className="underline" onClick={() => upload(view.file, view.session)}>
+          <button type="button" className={`${inlineLink} inline-flex items-center gap-1`} onClick={() => upload(view.file, view.session)}>
+            <Play className="h-3 w-3" aria-hidden="true" />
             Resume
           </button>
-          <button type="button" className="underline" onClick={() => cancel(view.session.uploadId)}>
+          <button type="button" className="inline-flex items-center gap-1 text-[13px] font-medium text-danger underline-offset-4 hover:underline cursor-pointer" onClick={() => cancel(view.session.uploadId)}>
+            <X className="h-3 w-3" aria-hidden="true" />
             Cancel
           </button>
         </div>
       )}
 
       {view.kind === "done" && (
-        <p role="status" className="mt-3 text-sm">
+        <p role="status" className="mt-3 rounded-[2px] border border-ok/25 border-l-2 border-l-ok bg-ok-bg px-3 py-2 text-[13px] text-ok">
           {view.name} uploaded. It is waiting for the malware scan and will appear as a draft once it is clean.
         </p>
       )}
       {view.kind === "error" && (
-        <div role="alert" className="mt-3 flex flex-wrap items-center gap-3 rounded border border-red-400 px-3 py-2 text-sm">
+        <div role="alert" className="mt-3 flex flex-wrap items-center gap-3 rounded-[2px] border border-danger/25 border-l-2 border-l-danger bg-danger-bg px-3 py-2 text-[13px] text-danger">
           <span>{view.message}</span>
           {view.file && view.session && (
-            <button type="button" className="underline" onClick={() => upload(view.file!, view.session!)}>
+            <button type="button" className="inline-flex items-center gap-1 font-medium text-ink underline underline-offset-4 cursor-pointer" onClick={() => upload(view.file!, view.session!)}>
+              <RotateCcw className="h-3 w-3" aria-hidden="true" />
               Retry
             </button>
           )}
