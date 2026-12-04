@@ -39,8 +39,8 @@ export default function ActivatePage() {
   }
 
   return (
-    <main className="relative flex flex-1 flex-col overflow-hidden bg-paper">
-      <FlowField tone="paper" />
+    <main className="relative flex flex-1 flex-col overflow-hidden bg-white text-[#101014]">
+      <FlowField tone="paper" className="opacity-45" />
 
       <div aria-hidden="true" className="pointer-events-none fixed inset-y-0 left-10 z-10 hidden w-px bg-black/10 xl:block">
         <div className="mt-[26vh] -ml-[0.5px] h-24 w-[2px] bg-brand" />
@@ -67,7 +67,7 @@ export default function ActivatePage() {
             </p>
           </div>
 
-          <div className="mt-7 rounded-[3px] border border-black/10 border-t-2 border-t-brand bg-surface p-7 shadow-[0_24px_60px_-32px_rgba(16,16,20,0.22)]">
+          <div className="mt-7 rounded-[3px] border border-black/10 border-t-2 border-t-[#2b6eb8] bg-white p-7 text-[#101014] shadow-[0_24px_60px_-32px_rgba(16,16,20,0.18)]">
             {error && (
               <p role="alert" className="mb-5 rounded-[2px] border border-danger/25 border-l-2 border-l-danger bg-danger-bg px-3.5 py-2.5 text-sm text-danger">
                 {error}

@@ -178,7 +178,7 @@ export function LoginWorkbenchPreview() {
   return (
     <div
       aria-hidden="true"
-      className="overflow-hidden rounded-[3px] border border-black/10 bg-white text-ink shadow-[0_50px_100px_-40px_rgba(16,16,20,0.45)]"
+      className="overflow-hidden rounded-[3px] border border-black/10 bg-white text-[#101014] shadow-[0_40px_90px_-40px_rgba(16,16,20,0.35)]"
     >
       {/* Window chrome */}
       <div className="flex items-center justify-between gap-3 border-b border-black/10 bg-[#f7f7f5] px-4 py-2.5">

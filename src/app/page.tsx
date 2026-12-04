@@ -13,8 +13,8 @@ export default async function WorkspacesPage() {
       <Header me={me} csrfToken={session.csrfToken} />
 
       {/* SmartLogics interactive FlowField hero band */}
-      <section className="relative overflow-hidden border-b border-border bg-paper">
-        <FlowField tone="paper" />
+      <section className="relative overflow-hidden border-b border-border bg-white text-[#101014]">
+        <FlowField tone="paper" className="opacity-40" />
         <div className="relative z-10 mx-auto grid w-full max-w-6xl items-end gap-8 px-6 py-12 lg:grid-cols-[1fr_320px]">
           <div className="field-panel max-w-xl">
             <p className="text-[15px] font-normal tracking-[-0.01em] text-brand">Controlled document spaces</p>

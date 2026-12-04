@@ -58,7 +58,7 @@ const mix = (a: Rgb, b: Rgb, t: number, alpha: number) =>
   `rgba(${Math.round(a[0] + (b[0] - a[0]) * t)},${Math.round(a[1] + (b[1] - a[1]) * t)},${Math.round(a[2] + (b[2] - a[2]) * t)},${alpha.toFixed(3)})`;
 
 const TONES = {
-  paper: { rest: "#d6cbb8", restAlpha: 1, hit: "#2b5f9e", hitAlpha: 1 },
+  paper: { rest: "#cbd5e1", restAlpha: 0.55, hit: "#2b6eb8", hitAlpha: 0.95 },
   ink: { rest: "#ffffff", restAlpha: 0.16, hit: "#9cc6f2", hitAlpha: 0.95 },
 } as const;
 

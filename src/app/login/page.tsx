@@ -18,9 +18,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const message = typeof error === "string" ? MESSAGES[error] : undefined;
 
   return (
-    <main className="relative flex flex-1 flex-col overflow-hidden bg-paper">
+    <main className="relative flex flex-1 flex-col overflow-hidden bg-white text-[#101014]">
       {/* Interactive SmartLogics FlowField behind onboarding hero */}
-      <FlowField tone="paper" />
+      <FlowField tone="paper" className="opacity-45" />
 
       {/* SmartLogics left architectural page spine */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-y-0 left-10 z-10 hidden w-px bg-black/10 xl:block">
@@ -59,7 +59,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             </p>
           </div>
 
-          <div className="mt-7 rounded-[3px] border border-black/10 border-t-2 border-t-brand bg-surface p-7 shadow-[0_24px_60px_-32px_rgba(16,16,20,0.22)]">
+          <div className="rounded-[3px] border border-black/10 border-t-2 border-t-[#2b6eb8] bg-white p-7 text-[#101014] shadow-[0_24px_60px_-32px_rgba(16,16,20,0.18)] mt-7">
             {message && (
               <p
                 role="alert"
@@ -119,7 +119,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       </div>
 
       {/* Bottom SmartLogics industrial discipline strip */}
-      <footer className="relative z-10 border-t border-black/10 bg-paper/95">
+      <footer className="relative z-10 border-t border-black/10 bg-white/95">
         <div className="mx-auto flex w-full max-w-[1360px] flex-wrap items-center justify-between gap-4 px-6 py-4 text-[12px] text-black/55 xl:pl-[92px]">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
             <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-black/40">Built for</span>

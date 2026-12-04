@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --pd-paper: #f6f3eb;
+  color-scheme: light;
+  --pd-paper: #f8f8f6;
   --pd-surface: #ffffff;
   --pd-chrome: #f7f7f5;
   --pd-canvas: #f3f6fa;
@@ -58,9 +59,10 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+html,
 body {
-  background: var(--pd-paper);
-  color: var(--pd-ink);
+  background-color: #f8f8f6;
+  color: #101014;
   font-family: var(--font-sans);
   letter-spacing: -0.011em;
 }
@@ -110,10 +112,11 @@ progress.pd-progress::-moz-progress-bar {
   background-size: 14px 14px;
 }
 
-/* Solid paper cutout panel so editorial copy stays razor-sharp over FlowField */
+/* Solid white cutout panel so editorial copy never overlaps FlowField dashes */
 .field-panel {
-  background: var(--pd-paper);
-  box-shadow: 0 0 0 12px var(--pd-paper);
+  background-color: #ffffff;
+  box-shadow: 0 0 0 12px #ffffff;
+  border-radius: 3px;
 }
 
 /* SmartLogics editorial underline form field (used on /login and /activate) */
